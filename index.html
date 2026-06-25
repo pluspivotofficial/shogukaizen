@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>介護職員等処遇改善加算 判定・試算ツール（令和8年度改定対応）</title>
+<style>
+  :root{
+    --ink:#23201b; --sub:#6b6359; --line:#e4ddd1; --paper:#faf7f1; --card:#fff;
+    --teal:#0d5c54; --tealDk:#08433d; --tealLt:#e4f0ee;
+    --gold:#b9722e; --goldLt:#fbf0e3; --red:#b23b3b; --redLt:#fbe9e9;
+    --green:#3f7d4e; --greenLt:#e9f3ea;
+    --font:'Hiragino Sans','Yu Gothic',YuGothic,'Noto Sans JP',sans-serif;
+    --serif:'Hiragino Mincho ProN','Yu Mincho',YuMincho,serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.5;}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 48px;}
+  /* header */
+  .hd{background:var(--tealDk);color:#fff;padding:26px 26px 22px;}
+  .hd .tag{display:flex;align-items:center;gap:8px;opacity:.8;font-size:12px;letter-spacing:.08em;}
+  .hd h1{font-family:var(--serif);font-size:27px;margin:10px 0 6px;font-weight:700;line-height:1.25;}
+  .hd p{margin:0;font-size:13.5px;opacity:.82;line-height:1.7;}
+  .hd b{color:var(--goldLt);}
+  /* section title */
+  .st{display:flex;align-items:center;gap:11px;margin:26px 0 12px;}
+  .st .no{width:30px;height:30px;border-radius:8px;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;}
+  .st.accent .no{background:var(--gold);}
+  .st .ttl{display:flex;align-items:center;gap:7px;font-family:var(--serif);font-size:18px;font-weight:700;}
+  /* card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;}
+  .lbl{font-size:13px;font-weight:700;margin-bottom:6px;}
+  .hint{margin:6px 0 0;font-size:11.5px;color:var(--sub);line-height:1.6;}
+  select,input[type=number]{font-family:var(--font);}
+  select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);font-size:14px;background:#fff;color:var(--ink);outline:none;}
+  .numin{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;}
+  .numin input{flex:1;padding:10px 12px;border:none;font-size:15px;outline:none;color:var(--ink);background:transparent;width:100%;}
+  .numin .suf{padding:0 12px;font-size:12px;color:var(--sub);white-space:nowrap;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row-tog{display:flex;gap:8px;}
+  .tog{flex:1;padding:9px 10px;border-radius:8px;font-size:12.5px;cursor:pointer;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--sub);transition:all .15s;text-align:center;font-family:var(--font);}
+  .tog.active{border-color:var(--teal);background:var(--teal);color:#fff;}
+  .tog:hover{filter:brightness(1.03);}
+  .ratiobox{margin-top:14px;padding:11px 14px;background:var(--tealLt);border-radius:8px;font-size:13px;line-height:1.7;}
+  /* checkbox */
+  .chk{display:flex;gap:11px;padding:11px 4px;cursor:pointer;border-bottom:1px solid var(--paper);}
+  .chk .box{margin-top:1px;width:20px;height:20px;border-radius:6px;flex:none;display:grid;place-items:center;border:2px solid #cfc6b8;background:#fff;transition:all .12s;}
+  .chk.on .box{border-color:var(--teal);background:var(--teal);}
+  .chk .box svg{display:none;}
+  .chk.on .box svg{display:block;}
+  .chk .ttl{font-weight:700;font-size:13.5px;}
+  .chk .desc{font-size:12px;color:var(--sub);line-height:1.6;margin-top:1px;}
+  .chk .ch{font-size:11.5px;color:var(--gold);line-height:1.6;margin-top:3px;}
+  .divr{display:flex;align-items:center;gap:10px;margin:14px 0 8px;}
+  .divr span{font-size:11.5px;font-weight:700;color:var(--teal);letter-spacing:.04em;}
+  .divr .ln{flex:1;height:1px;background:var(--line);}
+  /* button */
+  .judge{width:100%;margin-top:26px;padding:16px 20px;border-radius:12px;border:none;background:var(--gold);color:#fff;cursor:pointer;font-size:16px;font-weight:700;font-family:var(--serif);letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 18px rgba(185,114,46,.28);transition:filter .15s;}
+  .judge:hover{filter:brightness(1.04);}
+  .judge.again{background:var(--tealDk);}
+  /* placeholder */
+  .ph{margin-top:16px;padding:26px 20px;text-align:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--sub);font-size:13px;line-height:1.8;background:#fff;}
+  /* results */
+  .topbox{color:#fff;border-radius:12px;padding:18px 20px;}
+  .topbox.ok{background:var(--teal);} .topbox.ng{background:var(--red);}
+  .topbox .cap{font-size:12.5px;opacity:.85;}
+  .topbox .big{font-family:var(--serif);font-size:30px;font-weight:700;}
+  .tier-list{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .tier{padding:14px 16px;border-bottom:1px solid var(--line);}
+  .tier.cur{background:var(--tealLt);}
+  .tier-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .tier-hd .l{display:flex;align-items:center;gap:9px;}
+  .tier-hd .name{font-weight:700;font-size:15.5px;}
+  .badge{font-size:10.5px;color:var(--sub);border:1px solid var(--line);padding:1px 7px;border-radius:20px;}
+  .badge.cur{background:var(--teal);color:#fff;border:none;}
+  .tier-hd .r{text-align:right;}
+  .tier-hd .r .rate{font-size:13px;color:var(--sub);}
+  .tier-hd .r .yen{font-weight:700;color:var(--gold);}
+  .uplift{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--gold);font-weight:700;}
+  .missing{margin-top:8px;background:var(--redLt);border-radius:8px;padding:9px 12px;}
+  .missing .mh{font-size:11.5px;color:var(--red);font-weight:700;margin-bottom:4px;display:flex;gap:5px;align-items:center;}
+  .missing ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.7;}
+  .note{margin-top:22px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--sub);line-height:1.8;}
+  .note .nh{display:flex;gap:7px;align-items:center;color:var(--ink);font-weight:700;margin-bottom:6px;}
+  svg{flex:none;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;}.row-tog{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="tag">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+    令和8年度改定（2026年6月1日〜）対応
+  </div>
+  <h1>介護職員等処遇改善加算 判定・試算ツール</h1>
+  <p>現状の人員・取組を入力すると、いま取れる区分・加算額と、<b>上位区分に届くために「あと何人・何を満たすか」と増収見込み</b>がわかります。</p>
+</div>
+
+<div class="wrap">
+
+  <!-- STEP1 -->
+  <div class="st"><div class="no">1</div><div class="ttl">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg>
+    基本情報を入力</div></div>
+  <div class="card">
+    <div class="lbl">サービス種別</div>
+    <select id="svc"></select>
+
+    <div style="height:16px"></div>
+    <div class="lbl">介護報酬の総単位数（処遇改善加算を除く加減算後）</div>
+    <div class="row-tog" style="margin-bottom:8px">
+      <div class="tog active" data-um="year">前年度の年間合計</div>
+      <div class="tog" data-um="month">1か月あたり</div>
+    </div>
+    <div id="wrapYear" class="numin"><input type="number" id="annualUnits" value="1200000"><span class="suf">単位 / 年</span></div>
+    <div id="wrapMonth" class="numin" style="display:none"><input type="number" id="monthlyUnits" value="100000"><span class="suf">単位 / 月</span></div>
+    <p class="hint" id="baseHint"></p>
+
+    <div style="height:12px"></div>
+    <div class="lbl">1単位あたりの単価（円）</div>
+    <div class="numin"><input type="number" id="unitPrice" value="10" step="0.01"><span class="suf">円 / 単位</span></div>
+    <p class="hint">地域区分・サービスにより 10.00〜11.40円。不明な場合は 10 のままで概算できます。</p>
+  </div>
+
+  <!-- STEP2 -->
+  <div class="st"><div class="no">2</div><div class="ttl">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    人員の状況</div></div>
+  <div class="card">
+    <div class="grid2">
+      <div><div class="lbl">介護職員数（常勤換算）</div><div class="numin"><input type="number" id="careStaff" value="20"><span class="suf">人</span></div></div>
+      <div><div class="lbl">うち介護福祉士</div><div class="numin"><input type="number" id="kfs" value="10"><span class="suf">人</span></div></div>
+      <div><div class="lbl">年収440万円以上の職員数</div><div class="numin"><input type="number" id="exp440" value="1"><span class="suf">人</span></div>
+        <p class="hint">キャリアパス要件Ⅲの判定に使用（1人以上で充足の目安）。</p></div>
+      <div><div class="lbl">介護福祉士比率の目標（%）</div><div class="numin"><input type="number" id="targetRatio" value="70"><span class="suf">%</span></div>
+        <p class="hint">キャリアパス要件Ⅴ（配置）の目安。サービス提供体制強化加算の基準に合わせて調整。</p></div>
+    </div>
+    <div class="ratiobox" id="ratioBox"></div>
+  </div>
+
+  <!-- STEP3 -->
+  <div class="st"><div class="no">3</div><div class="ttl">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    満たしている要件をチェック</div></div>
+  <div class="card" id="reqCard"></div>
+
+  <!-- JUDGE BUTTON -->
+  <button class="judge" id="judgeBtn">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+    <span id="judgeLabel">判定結果を表示する</span>
+  </button>
+
+  <!-- RESULT AREA -->
+  <div id="resultArea">
+    <div class="ph">入力が終わったら上の「判定結果を表示する」を押してください。<br>いま取れる区分・加算額と、上位区分に届くための不足要件・増収見込みを表示します。</div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================================
+   制度ベース：令和8年度改定（2026年6月1日施行）／加算Ⅰイ・Ⅰロ・Ⅱイ・Ⅱロ・Ⅲ・Ⅳ
+   出典：厚労省「介護職員等処遇改善加算に関する基本的考え方並びに事務処理手順
+        及び様式例の提示について（令和8年度分）」別紙1 表1-2〜1-5 ほか
+   ========================================================================= */
+// rates: [Ⅰイ, Ⅰロ, Ⅱイ, Ⅱロ, Ⅲ, Ⅳ]
+const SERVICES = [
+  {cat:"訪問・通所系",name:"訪問介護",type:"tiered",rates:[27.0,28.7,24.9,26.6,20.7,17.0]},
+  {cat:"訪問・通所系",name:"夜間対応型訪問介護",type:"tiered",rates:[26.7,27.8,24.6,25.7,20.4,16.7]},
+  {cat:"訪問・通所系",name:"定期巡回・随時対応型訪問介護看護",type:"tiered",rates:[26.7,27.8,24.6,25.7,20.4,16.7]},
+  {cat:"訪問・通所系",name:"（介護予防）訪問入浴介護",type:"tiered",rates:[12.2,13.3,11.6,12.7,10.1,8.5]},
+  {cat:"訪問・通所系",name:"通所介護（デイサービス）",type:"tiered",rates:[11.1,12.0,10.9,11.8,9.9,8.3]},
+  {cat:"訪問・通所系",name:"地域密着型通所介護",type:"tiered",rates:[11.7,12.7,11.5,12.5,10.5,8.9]},
+  {cat:"訪問・通所系",name:"（介護予防）通所リハビリテーション",type:"tiered",rates:[10.3,11.1,10.0,10.8,8.3,7.0]},
+  {cat:"訪問・通所系",name:"（介護予防）認知症対応型通所介護",type:"tiered",rates:[21.6,23.6,20.9,22.9,18.5,15.7]},
+  {cat:"多機能・短期入所系",name:"（介護予防）小規模多機能型居宅介護",type:"tiered",rates:[17.1,18.6,16.8,18.3,15.6,12.8]},
+  {cat:"多機能・短期入所系",name:"看護小規模多機能型居宅介護",type:"tiered",rates:[16.8,17.7,16.5,17.4,15.3,12.5]},
+  {cat:"多機能・短期入所系",name:"（介護予防）短期入所生活介護",type:"tiered",rates:[16.3,17.6,15.9,17.2,13.6,11.3]},
+  {cat:"多機能・短期入所系",name:"（介護予防）短期入所療養介護（老健）",type:"tiered",rates:[9.0,9.7,8.6,9.3,6.9,5.9]},
+  {cat:"多機能・短期入所系",name:"（介護予防）短期入所療養介護（病院等）",type:"tiered",rates:[6.2,6.6,5.8,6.2,4.7,4.0]},
+  {cat:"多機能・短期入所系",name:"（介護予防）短期入所療養介護（医療院）",type:"tiered",rates:[6.2,6.6,5.8,6.2,4.7,4.0]},
+  {cat:"特定施設・居住系・施設系",name:"（介護予防）特定施設入居者生活介護",type:"tiered",rates:[14.8,15.9,14.2,15.3,13.0,10.8]},
+  {cat:"特定施設・居住系・施設系",name:"地域密着型特定施設入居者生活介護",type:"tiered",rates:[14.8,15.9,14.2,15.3,13.0,10.8]},
+  {cat:"特定施設・居住系・施設系",name:"（介護予防）認知症対応型共同生活介護（グループホーム）",type:"tiered",rates:[21.0,22.8,20.2,22.0,17.9,14.9]},
+  {cat:"特定施設・居住系・施設系",name:"介護老人福祉施設（特養）",type:"tiered",rates:[16.3,17.6,15.9,17.2,13.6,11.3]},
+  {cat:"特定施設・居住系・施設系",name:"地域密着型介護老人福祉施設",type:"tiered",rates:[16.3,17.6,15.9,17.2,13.6,11.3]},
+  {cat:"特定施設・居住系・施設系",name:"介護老人保健施設（老健）",type:"tiered",rates:[9.0,9.7,8.6,9.3,6.9,5.9]},
+  {cat:"特定施設・居住系・施設系",name:"介護医療院",type:"tiered",rates:[6.2,6.6,5.8,6.2,4.7,4.0]},
+  {cat:"看護・居宅支援系（2026年6月新設・区分なし）",name:"（介護予防）訪問看護",type:"flat",rate:1.8},
+  {cat:"看護・居宅支援系（2026年6月新設・区分なし）",name:"（介護予防）訪問リハビリテーション",type:"flat",rate:1.5},
+  {cat:"看護・居宅支援系（2026年6月新設・区分なし）",name:"居宅介護支援・介護予防支援",type:"flat",rate:2.1},
+];
+// 高→低（加算率順）
+const TIERS = [
+  {key:"I_ro",label:"加算Ⅰロ",rateIdx:1,badge:"最上位＋生産性向上"},
+  {key:"I_i", label:"加算Ⅰイ",rateIdx:0,badge:"最上位"},
+  {key:"II_ro",label:"加算Ⅱロ",rateIdx:3,badge:"＋生産性向上"},
+  {key:"II_i",label:"加算Ⅱイ",rateIdx:2,badge:""},
+  {key:"III", label:"加算Ⅲ",rateIdx:4,badge:""},
+  {key:"IV",  label:"加算Ⅳ",rateIdx:5,badge:"下位"},
+];
+const REQS = [
+  {k:"prereq",ttl:"基本要件",desc:"職員への周知・労働関係法令の遵守・労働保険料の納付（全区分の前提）"},
+  {k:"wage",ttl:"月額賃金改善要件",desc:"加算Ⅳ相当額の1/2以上を基本給・毎月の手当で改善（全区分共通）"},
+  {div:"キャリアパス要件"},
+  {k:"cp1",ttl:"キャリアパスⅠ",desc:"職位・職責・賃金体系の整備と周知"},
+  {k:"cp2",ttl:"キャリアパスⅡ",desc:"資格・勤続年数等に応じた昇給の仕組み"},
+  {k:"cp3",ttl:"キャリアパスⅢ",desc:"経験・技能ある職員の年収440万円以上を1人以上確保",ch:"exp440"},
+  {k:"cp4",ttl:"キャリアパスⅣ",desc:"研修の実施または外部研修への参加機会の確保（加算Ⅰのみ）"},
+  {k:"cp5",ttl:"キャリアパスⅤ",desc:"介護福祉士等の一定割合配置（サービス提供体制強化加算等の届出が条件・加算Ⅰのみ）",ch:"ratio"},
+  {div:"職場環境等要件（達成レベル）"},
+  {env:true},
+  {div:"生産性向上・協働化（ロ区分用）"},
+  {k:"tokurei",ttl:"令和8年度特例要件",desc:"ケアプランデータ連携システム加入／生産性向上推進体制加算の算定／社会福祉連携推進法人 のいずれか（または令和9年3月末までの誓約）。加算Ⅰロ・Ⅱロに必要。"},
+];
+const ENV_OPTS=[
+  {v:0,t:"未達成"},{v:1,t:"Ⅲ・Ⅳ相当（各区分1項目以上）"},
+  {v:2,t:"Ⅱ相当"},{v:3,t:"Ⅰ相当（各区分2項目以上＋公表）"},
+];
+
+// 状態
+const state = {prereq:true,wage:true,cp1:true,cp2:true,cp3:false,cp4:false,cp5:false,env:1,tokurei:false};
+let unitMode="year", shown=false;
+
+const yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
+const num=n=>Math.round(n).toLocaleString("ja-JP");
+const val=id=>{const v=document.getElementById(id).value;return v===""?0:Number(v);};
+const CHECK_SVG='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function checkTier(key){
+  const s=state, m=[];
+  if(!s.prereq) m.push("基本要件（職員への周知・労働法令遵守・労働保険料の納付）");
+  if(!s.wage)   m.push("月額賃金改善要件（加算Ⅳ相当額の1/2以上を基本給・毎月の手当で改善）");
+  const cp=(n,l)=>{if(!s["cp"+n])m.push(l);};
+  const env=(lv,l)=>{if(s.env<lv)m.push(l);};
+  switch(key){
+    case"IV":cp(1,"キャリアパス要件Ⅰ（職位・職責・賃金体系の整備と周知）");env(1,"職場環境等要件（6区分 各1項目以上）");break;
+    case"III":cp(1,"キャリアパス要件Ⅰ（職位・職責・賃金体系の整備と周知）");cp(2,"キャリアパス要件Ⅱ（資格・勤続年数等に応じた昇給の仕組み）");env(1,"職場環境等要件（6区分 各1項目以上）");break;
+    case"II_i":cp(1,"キャリアパス要件Ⅰ");cp(2,"キャリアパス要件Ⅱ");cp(3,"キャリアパス要件Ⅲ（年収440万円以上の職員を1人以上確保）");env(2,"職場環境等要件（加算Ⅱ相当の取組）");break;
+    case"II_ro":cp(1,"キャリアパス要件Ⅰ");cp(2,"キャリアパス要件Ⅱ");cp(3,"キャリアパス要件Ⅲ（年収440万円以上の職員を1人以上確保）");env(2,"職場環境等要件（加算Ⅱ相当の取組）");if(!s.tokurei)m.push("令和8年度特例要件（生産性向上・協働化の取組／誓約）");break;
+    case"I_i":cp(1,"キャリアパス要件Ⅰ");cp(2,"キャリアパス要件Ⅱ");cp(3,"キャリアパス要件Ⅲ（年収440万円以上の職員を1人以上確保）");cp(4,"キャリアパス要件Ⅳ（研修の実施・外部研修参加機会の確保）");cp(5,"キャリアパス要件Ⅴ（介護福祉士等の一定割合配置＝サービス提供体制強化加算等の届出）");env(3,"職場環境等要件（加算Ⅰ相当：6区分 各2項目以上・生産性向上3項目以上＋情報公表）");break;
+    case"I_ro":cp(1,"キャリアパス要件Ⅰ");cp(2,"キャリアパス要件Ⅱ");cp(3,"キャリアパス要件Ⅲ（年収440万円以上の職員を1人以上確保）");cp(4,"キャリアパス要件Ⅳ（研修の実施・外部研修参加機会の確保）");cp(5,"キャリアパス要件Ⅴ（介護福祉士等の一定割合配置）");env(3,"職場環境等要件（加算Ⅰ相当：6区分 各2項目以上・生産性向上3項目以上＋情報公表）");if(!s.tokurei)m.push("令和8年度特例要件（生産性向上・協働化の取組／誓約）");break;
+  }
+  return {met:m.length===0,missing:m};
+}
+
+function baseMonthly(){
+  return unitMode==="year" ? val("annualUnits")/12 : val("monthlyUnits");
+}
+
+/* ---------- build form ---------- */
+function buildServiceSelect(){
+  const sel=document.getElementById("svc");
+  const cats={};
+  SERVICES.forEach((sv,i)=>{(cats[sv.cat]=cats[sv.cat]||[]).push({sv,i});});
+  Object.entries(cats).forEach(([cat,list])=>{
+    const og=document.createElement("optgroup");og.label=cat;
+    list.forEach(({sv,i})=>{const o=document.createElement("option");o.value=i;o.textContent=sv.name;og.appendChild(o);});
+    sel.appendChild(og);
+  });
+  sel.value=4; // 通所介護
+}
+function buildReqCard(){
+  const c=document.getElementById("reqCard");
+  REQS.forEach(r=>{
+    if(r.div){
+      const d=document.createElement("div");d.className="divr";
+      d.innerHTML='<span>'+r.div+'</span><div class="ln"></div>';c.appendChild(d);return;
+    }
+    if(r.env){
+      const wrap=document.createElement("div");
+      wrap.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;";
+      ENV_OPTS.forEach(o=>{
+        const b=document.createElement("div");
+        b.className="tog"+(state.env===o.v?" active":"");
+        b.textContent=o.t;b.dataset.env=o.v;
+        b.onclick=()=>{state.env=o.v;[...wrap.children].forEach(x=>x.classList.toggle("active",+x.dataset.env===o.v));hideResult();};
+        wrap.appendChild(b);
+      });
+      c.appendChild(wrap);return;
+    }
+    const el=document.createElement("div");
+    el.className="chk"+(state[r.k]?" on":"");el.dataset.key=r.k;
+    el.innerHTML='<div class="box">'+CHECK_SVG+'</div><div><div class="ttl">'+r.ttl+'</div><div class="desc">'+r.desc+'</div>'+(r.ch?'<div class="ch" data-ch="'+r.ch+'"></div>':'')+'</div>';
+    el.onclick=()=>{state[r.k]=!state[r.k];el.classList.toggle("on",state[r.k]);hideResult();};
+    c.appendChild(el);
+  });
+}
+
+/* ---------- live hints ---------- */
+function updateHints(){
+  document.getElementById("baseHint").innerHTML=
+    "→ 計算に使う <b>1か月あたり総単位数："+num(baseMonthly())+" 単位</b>"+(unitMode==="year"?"（年間 ÷ 12）":"");
+  const cs=val("careStaff"),kf=val("kfs"),tr=val("targetRatio");
+  const ratio=cs>0?(kf/cs*100):0;
+  const need=Math.max(0,Math.ceil(tr/100*cs)-kf);
+  document.getElementById("ratioBox").innerHTML=
+    '現在の介護福祉士比率 <b style="color:var(--teal);font-size:15px">'+ratio.toFixed(1)+'%</b>'+
+    (need>0?' ／ 目標'+tr+'%まで <b style="color:var(--gold)">あと '+need+' 人</b>の介護福祉士配置が必要'
+           :' ／ <b style="color:var(--green)">目標比率を達成</b>');
+  // checkbox補足
+  const e440=val("exp440");
+  document.querySelectorAll('[data-ch="exp440"]').forEach(x=>x.textContent="▸ "+(e440>=1?"現在の入力：440万円以上 "+e440+"人 → 充足の見込み":"現在の入力：440万円以上 0人 → あと1人の確保が必要"));
+  document.querySelectorAll('[data-ch="ratio"]').forEach(x=>x.textContent="▸ "+(need>0?"目安：目標比率まであと "+need+" 人の介護福祉士配置":"目安：目標比率を達成済み"));
+}
+
+/* ---------- result render ---------- */
+function hideResult(){
+  shown=false;
+  document.getElementById("judgeBtn").classList.remove("again");
+  document.getElementById("judgeLabel").textContent="判定結果を表示する";
+  document.getElementById("resultArea").innerHTML=
+    '<div class="ph">入力が終わったら上の「判定結果を表示する」を押してください。<br>いま取れる区分・加算額と、上位区分に届くための不足要件・増収見込みを表示します。</div>';
+}
+function showResult(){
+  shown=true;
+  document.getElementById("judgeBtn").classList.add("again");
+  document.getElementById("judgeLabel").textContent="判定結果を再表示";
+  const svc=SERVICES[+document.getElementById("svc").value];
+  const price=val("unitPrice"), bm=baseMonthly();
+  let html='<div class="st accent"><div class="no">✓</div><div class="ttl">'+
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>'+
+    '判定結果とギャップ分析</div></div>';
+
+  if(svc.type==="flat"){
+    const units=bm*svc.rate/100, yenM=units*price;
+    const flat=checkTier("IV");
+    const eligible=flat.met||(state.tokurei&&state.prereq&&state.wage);
+    html+='<div class="topbox '+(eligible?"ok":"ng")+'">'+
+      '<div class="cap">'+svc.name+'（2026年6月新設・区分なし／加算率一律 '+svc.rate+'%）</div>'+
+      '<div style="margin-top:8px;font-size:14px">加算額の見込み：<b style="font-size:22px">'+yen(yenM)+'</b> / 月 <span style="opacity:.85">（年間 約 '+yen(yenM*12)+'）</span></div>'+
+      '<div style="margin-top:10px;font-size:13px;background:rgba(255,255,255,.14);border-radius:8px;padding:10px 12px;line-height:1.7">'+
+      (eligible?"現在の入力で算定要件（加算Ⅳ相当 または 令和8年度特例要件）を満たす見込みです。"
+               :"算定には「加算Ⅳ相当（基本要件＋月額賃金改善＋キャリアパスⅠ＋職場環境各区分1項目以上）」または令和8年度特例要件が必要です。<br>不足："+flat.missing.join(" / "))+
+      '</div></div>';
+  }else{
+    const rows=TIERS.map(t=>{
+      const rate=svc.rates[t.rateIdx], units=bm*rate/100, yenM=units*price, chk=checkTier(t.key);
+      return Object.assign({},t,{rate,monthlyYen:yenM,annualYen:yenM*12},chk);
+    });
+    const cur=rows.find(r=>r.met)||null;
+    const curYen=cur?cur.monthlyYen:0;
+    // top box
+    html+='<div class="topbox '+(cur?"ok":"ng")+'"><div class="cap">現在の入力で算定できる最上位区分</div>';
+    if(cur){
+      html+='<div style="display:flex;align-items:baseline;gap:12px;margin-top:4px;flex-wrap:wrap"><span class="big">'+cur.label+'</span><span style="font-size:14px;opacity:.9">加算率 '+cur.rate+'%</span></div>'+
+        '<div style="margin-top:8px;font-size:14px">加算額の見込み：<b style="font-size:20px">'+yen(cur.monthlyYen)+'</b> / 月 <span style="opacity:.85">（年間 約 '+yen(cur.annualYen)+'）</span></div>';
+    }else{
+      html+='<div style="margin-top:6px;font-size:15px;font-weight:700">現在はどの区分も要件を満たしていません。下の表で不足要件をご確認ください。</div>';
+    }
+    html+='</div><div class="tier-list">';
+    rows.forEach(r=>{
+      const isCur=cur&&r.key===cur.key;
+      const diff=r.monthlyYen-curYen;
+      const higher=cur&&r.rate>cur.rate;
+      const ic=r.met
+        ?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3f7d4e" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9"/></svg>'
+        :'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bfb0" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+      html+='<div class="tier'+(isCur?" cur":"")+'"><div class="tier-hd"><div class="l">'+ic+
+        '<span class="name">'+r.label+'</span>'+
+        (r.badge?'<span class="badge">'+r.badge+'</span>':'')+
+        (isCur?'<span class="badge cur">現在</span>':'')+
+        '</div><div class="r"><div class="rate">'+r.rate+'%</div><div class="yen">'+yen(r.monthlyYen)+'/月</div></div></div>';
+      if(higher){
+        html+='<div class="uplift"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>ここまで上げると 月 +'+yen(diff)+'（年間 +'+yen(diff*12)+'）の増収見込み</div>';
+      }
+      if(!r.met&&r.missing.length){
+        html+='<div class="missing"><div class="mh"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#b23b3b" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>あと満たすべき要件（'+r.missing.length+'）</div><ul>'+
+          r.missing.map(x=>'<li>'+x+'</li>').join("")+'</ul></div>';
+      }
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+
+  html+='<div class="note"><div class="nh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>ご利用上の注意</div>'+
+    '加算率は令和8年度改定（2026年6月1日施行）の値です。2026年4〜5月分は従来の4区分（Ⅰ〜Ⅳ）で加算率が異なります。要件判定は主要項目を簡略化したもので、職場環境等要件の28項目内訳、キャリアパスⅤと連動するサービス提供体制強化加算の細目、配分ルール等は反映していません。実際の届出・算定は厚労省通知「介護職員等処遇改善加算に関する基本的考え方並びに事務処理手順及び様式例の提示について（令和8年度分）」および各自治体の実施要綱で必ずご確認ください。</div>';
+
+  const area=document.getElementById("resultArea");
+  area.innerHTML=html;
+  area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- wire up ---------- */
+buildServiceSelect();
+buildReqCard();
+updateHints();
+
+document.getElementById("svc").addEventListener("change",hideResult);
+document.querySelectorAll(".row-tog .tog").forEach(t=>{
+  t.onclick=()=>{
+    unitMode=t.dataset.um;
+    document.querySelectorAll(".row-tog .tog").forEach(x=>x.classList.toggle("active",x.dataset.um===unitMode));
+    document.getElementById("wrapYear").style.display=unitMode==="year"?"flex":"none";
+    document.getElementById("wrapMonth").style.display=unitMode==="month"?"flex":"none";
+    updateHints();hideResult();
+  };
+});
+["annualUnits","monthlyUnits","unitPrice","careStaff","kfs","exp440","targetRatio"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",()=>{updateHints();hideResult();});
+});
+document.getElementById("judgeBtn").onclick=showResult;
+</script>
+</body>
+</html>
